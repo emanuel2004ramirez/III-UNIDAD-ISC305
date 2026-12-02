@@ -55,11 +55,15 @@ $persona->save();
 return response()->json($persona, 200); 
 } 
 
-public function destroy(int $id) 
-{ 
-    $persona = Persona::findOrFail($id); 
-    $persona->delete(); 
-    return response()->noContent(); 
+public function destroy(int $id)
+{
+    DB::transaction(function () use ($id) {
+    $persona = Persona::lockForUpdate()->findOrFail($id);
+    $persona->delete();
+    });
+    return response()->noContent();
 }
+
+
 
 }
