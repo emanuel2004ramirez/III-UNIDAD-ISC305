@@ -16,7 +16,7 @@ Route::get('/me', [AuthController::class, 'me']);
 Route::post('/logout', [AuthController::class, 'logout']);
 Route::get('/personas', [PersonaController::class, 'index']);
 Route::get('/personas/{id}', [PersonaController::class, 'show'])
-->whereNumber('id');
+->whereNumber('id');   
 Route::post('/personas', [PersonaController::class, 'store']);
 Route::put('/personas/{id}', [PersonaController::class, 'update'])
 ->whereNumber('id');
