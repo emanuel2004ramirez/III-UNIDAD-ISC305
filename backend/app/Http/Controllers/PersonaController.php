@@ -71,7 +71,7 @@ return Persona::onlyTrashed()
 ->orderBy('id')->paginate(10);
 }
 
-public function restaurar($id)
+public function restaurar(int $id)
 {
 $persona = DB::transaction(function () use ($id) {
 $registro = Persona::onlyTrashed()
