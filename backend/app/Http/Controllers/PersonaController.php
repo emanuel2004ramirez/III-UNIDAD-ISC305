@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Persona;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
 
 class PersonaController extends Controller
 {
@@ -69,8 +70,9 @@ public function papelera()
 return Persona::onlyTrashed()
 ->orderBy('id')->paginate(10);
 }
-{
+
 public function restaurar($id)
+{
 $persona = DB::transaction(function () use ($id) {
 $registro = Persona::onlyTrashed()
 ->lockForUpdate()->findOrFail($id);
@@ -79,6 +81,4 @@ return $registro;
 });
 return response()->json($persona);
 }
-
-
 }

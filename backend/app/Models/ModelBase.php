@@ -15,7 +15,7 @@ use SoftDeletes;
         $model->deleted_at = null;
     });
     static::updating(function ($model) {
-        
+        $model->updated_by = Auth::id();
     });
     static::deleting(function ($model) {
         if ($model->isForceDeleting()) {
