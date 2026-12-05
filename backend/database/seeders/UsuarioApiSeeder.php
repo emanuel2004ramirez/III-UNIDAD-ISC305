@@ -24,5 +24,17 @@ class UsuarioApiSeeder extends Seeder
         $user->username = 'admin';
         $user->password = Hash::make('12345678');
         $user->save();
+
+        $editor = User::where('email', 'editor@clase.test')->first();
+
+        if (! $editor) {
+            $editor = new User;
+        }
+
+        $editor->name = 'Editor de practica';
+        $editor->email = 'editor@clase.test';
+        $editor->username = 'editor';
+        $editor->password = Hash::make('12345678');
+        $editor->save();
     }
 }
