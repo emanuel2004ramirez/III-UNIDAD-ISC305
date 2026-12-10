@@ -1,0 +1,218 @@
+{
+    "info":  {
+                 "name":  "MiPOS - Autenticación",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+             },
+    "auth":  {
+                 "type":  "bearer",
+                 "bearer":  [
+                                {
+                                    "key":  "token",
+                                    "value":  "{{token}}",
+                                    "type":  "string"
+                                }
+                            ]
+             },
+    "variable":  [
+                     {
+                         "key":  "base_url",
+                         "value":  "http://127.0.0.1:8000"
+                     },
+                     {
+                         "key":  "token",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "email",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "password",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "producto_id",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "producto_codigo",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "producto_nombre",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "producto_unidad_medida",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "producto_busqueda",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "producto_fecha_desde",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "producto_fecha_hasta",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "producto_descripcion",
+                         "value":  ""
+                     }
+                 ],
+    "item":  [
+                 {
+                     "name":  "Login API",
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    },
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "url":  "{{base_url}}/api/login",
+                                     "auth":  {
+                                                  "type":  "noauth"
+                                              },
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+                                              }
+                                 },
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "if (pm.response.code === 200) {",
+                                                                   "    pm.collectionVariables.set(\u0027token\u0027, pm.response.json().token);",
+                                                                   "}"
+                                                               ]
+                                                  }
+                                   }
+                               ]
+                 },
+                 {
+                     "name":  "Usuario actual",
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "url":  "{{base_url}}/api/me"
+                                 }
+                 },
+                 {
+                     "name":  "Cerrar sesión API",
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "url":  "{{base_url}}/api/logout"
+                                 }
+                 },
+                 {
+                     "name":  "Productos",
+                     "description":  "Requiere el token Bearer de la colección. Respuestas de error: 401 sin token válido, 404 para ID inexistente o eliminado, 422 para datos o filtros inválidos y 429 por límite de solicitudes.",
+                     "item":  [
+                                  {
+                                      "name":  "Listar, buscar y filtrar",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/productos?q={{producto_busqueda}}\u0026fecha_desde={{producto_fecha_desde}}\u0026fecha_hasta={{producto_fecha_hasta}}\u0026page=1\u0026per_page=15"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Ver",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/productos/{{producto_id}}"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Crear",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/productos",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\r\n    \"codigo\":  \"{{producto_codigo}}\",\r\n    \"nombre\":  \"{{producto_nombre}}\",\r\n    \"unidad_medida\":  \"{{producto_unidad_medida}}\",\r\n    \"descripcion\":  \"{{producto_descripcion}}\"\r\n}"
+                                                               }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Actualizar",
+                                      "request":  {
+                                                      "method":  "PUT",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/productos/{{producto_id}}",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\r\n    \"codigo\":  \"{{producto_codigo}}\",\r\n    \"nombre\":  \"{{producto_nombre}}\",\r\n    \"unidad_medida\":  \"{{producto_unidad_medida}}\",\r\n    \"descripcion\":  \"{{producto_descripcion}}\"\r\n}"
+                                                               }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Eliminar",
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/productos/{{producto_id}}"
+                                                  }
+                                  }
+                              ]
+                 }
+             ]
+}

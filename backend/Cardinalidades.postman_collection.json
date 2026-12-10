@@ -1,0 +1,121 @@
+{
+  "info": {
+    "name": "Persona - Cardinalidades",
+    "description": "Ejecute primero 1 - Login admin. El token se guarda solo en la variable admin_token y lo usan las demas peticiones.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000/api"
+    },
+    {
+      "key": "admin_token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1 - Login admin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Login admin exitoso', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.collectionVariables.set('admin_token', pm.response.json().access_token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"12345678\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/login"
+      }
+    },
+    {
+      "name": "2 - Persona 1 con perfil, telefonos y cursos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const p = pm.response.json();",
+              "pm.test('Estado 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('perfil es objeto o null', function () { pm.expect(p.perfil === null || typeof p.perfil === 'object').to.be.true; });",
+              "pm.test('telefonos es arreglo', function () { pm.expect(p.telefonos).to.be.an('array'); });",
+              "pm.test('cursos es arreglo con pivot', function () { pm.expect(p.cursos).to.be.an('array'); if (p.cursos.length) { pm.expect(p.cursos[0]).to.have.property('pivot'); } });",
+              "pm.test('created_by presente', function () { pm.expect(p.created_by).to.not.be.null; });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/personas/1"
+      }
+    },
+    {
+      "name": "3 - Persona 2 con perfil, telefonos y cursos",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/personas/2"
+      }
+    }
+  ]
+}
